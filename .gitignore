@@ -1,41 +1,59 @@
-# Python
+# ===== NODE =====
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ===== ENV FILES (SECRETS — DO NOT COMMIT) =====
+.env
+.env.local
+.env.*.local
+**/.env
+
+# ===== BUILD OUTPUT =====
+dist/
+build/
+frontend-react/dist/
+mern-backend/dist/
+
+# ===== LOGS =====
+logs/
+*.log
+
+# ===== EDITOR =====
+.vscode/
+.idea/
+*.swp
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== BACKUPS =====
+*.zip
+*.bak
+backup_*
+
+# ===== OLD / UNUSED PROJECTS (exclude from new repo) =====
+backend/
+frontend/
+mern-frontend/
 venv/
+
+# ===== PYTHON (old Flask project leftovers) =====
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# Datasets (too large for GitHub)
+data/
+dataset_final.zip
 
-# Environment variables (KEEP THIS SECRET)
-.env
+# Python Virtual Environment
+venv/
+__pycache__/
+*.pyc
 
-# Database (Local data should not be pushed)
-*.db
-*.sqlite3
-data/inventory.db
-
-# Models (If too large, ignore for now)
-backend/models/*.pth
-
-# Uploads
-backend/uploads/
-
-# OS generated files
-.DS_Store
-Thumbs.db
+# Models
+*.pth

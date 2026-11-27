@@ -1,0 +1,110 @@
+CREATE DATABASE IF NOT EXISTS lab_inventory;
+USE lab_inventory;
+
+CREATE TABLE IF NOT EXISTS roles (
+  id TINYINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS permissions (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  code VARCHAR(80) NOT NULL UNIQUE,
+  description VARCHAR(255) NULL
+);
+
+CREATE TABLE IF NOT EXISTS role_permissions (
+  role_id TINYINT UNSIGNED NOT NULL,
+  permission_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (role_id, permission_id),
+  FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE,
+  FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS labs (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(120) NOT NULL UNIQUE,
+  code VARCHAR(40) NOT NULL UNIQUE,
+  location VARCHAR(160) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role_id TINYINT UNSIGNED NOT NULL,
+  lab_id INT UNSIGNED NULL,
+  status ENUM('active', 'suspended', 'inactive') NOT NULL DEFAULT 'active',
+  last_login DATETIME NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (role_id) REFERENCES roles(id),
+  FOREIGN KEY (lab_id) REFERENCES labs(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS equipment (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  asset_code VARCHAR(60) NOT NULL UNIQUE,
+  name VARCHAR(160) NOT NULL,
+  category VARCHAR(80) NULL,
+  lab_id INT UNSIGNED NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  available_qty INT NOT NULL DEFAULT 1,
+  status ENUM('available', 'under_maintenance', 'damaged', 'retired') NOT NULL DEFAULT 'available',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (lab_id) REFERENCES labs(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS components (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  part_code VARCHAR(60) NOT NULL UNIQUE,
+  name VARCHAR(160) NOT NULL,
+  type VARCHAR(80) NOT NULL,
+  lab_id INT UNSIGNED NULL,
+  quantity INT NOT NULL DEFAULT 0,
+  min_quantity INT NOT NULL DEFAULT 10,
+  unit VARCHAR(30) NOT NULL DEFAULT 'pcs',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (lab_id) REFERENCES labs(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS borrowings (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  equipment_id INT UNSIGNED NOT NULL,
+  borrower_id INT UNSIGNED NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  due_date DATETIME NOT NULL,
+  purpose VARCHAR(255) NULL,
+  status ENUM('pending', 'approved', 'rejected', 'issued', 'returned') NOT NULL DEFAULT 'pending',
+  approved_by INT UNSIGNED NULL,
+  issued_by INT UNSIGNED NULL,
+  returned_at DATETIME NULL,
+  return_condition VARCHAR(80) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE,
+  FOREIGN KEY (borrower_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS stock_logs (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  component_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  action ENUM('IN', 'OUT') NOT NULL,
+  quantity INT NOT NULL,
+  notes VARCHAR(255) NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (component_id) REFERENCES components(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS maintenance_records (
+  id INT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  equipment_id INT UNSIGNED NOT NULL,
+  technician_id INT UNSIGNED NOT NULL,
+  type ENUM('repair', 'calibration', 'inspection') NOT NULL DEFAULT 'repair',
+  status ENUM('pending', 'in_progress', 'completed') NOT NULL DEFAULT 'in_progress',
+  notes TEXT NULL,
+  performed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (equipment_id) REFERENCES equipment(id) ON DELETE CASCADE,
+  FOREIGN KEY (technician_id) REFERENCES users(id) ON DELETE CASCADE
+);
